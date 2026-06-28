@@ -8,6 +8,8 @@ import ServerError from './components/ServerError';
 import NotFound from './components/NotFound';
 import { startRouteLoading, stopRouteLoading } from './hooks/useRouteLoading';
 import { formatUsdc, formatUsdShortcut } from './utils/format';
+import useDocumentTitle from './hooks/useDocumentTitle';
+import DepositPreview from './components/DepositPreview';
 import {
   EXPLORER_BASE_URL,
   MIN_DEPOSIT,
@@ -272,6 +274,7 @@ function LandingPage({
 
 function App() {
   const location = useLocation();
+  const navigate = useNavigate();
   const routeTitleMap: Record<string, string> = {
     [APP_ROUTES.marketplace]: 'Marketplace – Callora',
     [APP_ROUTES.dashboard]: 'Dashboard – Callora',
@@ -332,7 +335,6 @@ function App() {
 
   const hasValidAmount = validationMessage.length === 0;
   const stageLabel = getStageLabel(depositStage, hasValidAmount);
-  const balanceDelta = formatUsdc(activeAmount || 0);
   const pendingHashLabel = txHash
     ? `${txHash.slice(0, 10)}...${txHash.slice(-8)}`
     : null;
@@ -841,53 +843,16 @@ function App() {
                 </div>
               </div>
 
-              <div className="preview-panel">
-                <article className="preview-card">
-                  <div className="preview-header">
-                    <div>
-                      <span className="eyebrow">Transaction preview</span>
-                      <h3>Review before wallet approval</h3>
-                    </div>
-                    <span className="preview-highlight">Secure preview</span>
-                  </div>
-
-                  <div className="preview-row">
-                    <span>Deposit amount</span>
-                    <strong>
-                      {hasAmount || submittedAmount
-                        ? `${balanceDelta} USDC`
-                        : "--"}
-                    </strong>
-                  </div>
-
-                  <div className="preview-row">
-                    <span>Current balance</span>
-                    <strong>{formatUsdc(previewCurrentBalance)} USDC</strong>
-                  </div>
-
-                  <div className="preview-row emphasis">
-                    <span>New balance</span>
-                    <strong>
-                      {hasAmount || submittedAmount
-                        ? `${formatUsdc(projectedBalance)} USDC`
-                        : "--"}
-                    </strong>
-                  </div>
-
-                  <div className="preview-row">
-                    <span>Network fee</span>
-                    <strong>{NETWORK_FEE}</strong>
-                  </div>
-
-                  <div className="preview-row total">
-                    <span>Total cost</span>
-                    <strong>
-                      {hasAmount || submittedAmount
-                        ? `${balanceDelta} USDC + ${NETWORK_FEE}`
-                        : `0.00 USDC + ${NETWORK_FEE}`}
-                    </strong>
-                  </div>
-                </article>
+          <div className="preview-panel">
+            <DepositPreview
+              previewCurrentBalance={previewCurrentBalance}
+              projectedBalance={projectedBalance}
+              networkFee={NETWORK_FEE}
+              amount={activeAmount}
+              walletBalance={walletBalance}
+              hasAmount={hasAmount || submittedAmount !== null}
+              ariaLabel="Deposit transaction preview"
+            />
 
                 {(depositStage === "pending" ||
                   depositStage === "confirmed" ||
